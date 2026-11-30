@@ -1,135 +1,182 @@
+ 
 <div align="center">
 
 <img src="https://raw.githubusercontent.com/Codewithpabitra/Octopus/main/assets/Octopus_logo.gif" width="160" alt="Octopus logo" />
 
-# Octopus  
+# OCTOPUS
+
+### `YOUR TERMINAL. YOUR COMMANDS. YOUR AI AGENT.`
 
 **Terminal AI Agent — speak naturally, execute instantly.**
 
-_No GUI. No workflow builder. Just your terminal and plain English._
+No GUI. No workflow builder. Just your terminal and plain English.
 
----
+<br/>
 
+```text
+             ▄████▄
+           ▄████████▄
+          ███ ▄██▄ ███
+            ▀██████▀
+          ▌  ▌  ▌  ▌
+
+       THINK. ACT. EXECUTE.
+```
+
+<br/>
+
+[![npm](https://img.shields.io/npm/v/octopus-agent?style=for-the-badge&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/octopus-agent)
+[![npm downloads](https://img.shields.io/npm/dt/octopus-agent?style=for-the-badge&logo=npm&color=blue)](https://www.npmjs.com/package/octopus-agent)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Groq](https://img.shields.io/badge/Groq-F55036?style=for-the-badge&logo=groq&logoColor=white)](https://groq.com/)
-[![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
-[![Gmail](https://img.shields.io/badge/Gmail-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](https://mail.google.com/)
+[![Groq](https://img.shields.io/badge/Powered_by-Groq-F55036?style=for-the-badge)](https://groq.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
-[![npm](https://img.shields.io/npm/v/octopus-agent?style=for-the-badge&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/octopus-agent)
+
+[**Website**](https://codewithpabitradev.vercel.app) · [**NPM Package**](https://www.npmjs.com/package/octopus-agent) · [**GitHub**](https://github.com/Codewithpabitra/Octopus)
 
 </div>
 
 ---
 
-## What is Octopus?
+## 🐙 What is Octopus?
 
-Octopus is a terminal-based autonomous AI agent powered by **Groq + Llama 3.3 70B**. Tell it what you want in plain English and it executes real tasks — no setup wizards, no drag-and-drop, no configuration files.
+Octopus is a terminal-based autonomous AI agent powered by **Groq**.
+
+Give it a task in plain English. It understands your intention, plans the necessary steps, and executes real actions on your machine.
+
+From running shell commands and managing files to handling Git operations, sending emails, and browsing the web — Octopus brings multiple capabilities into one intelligent terminal agent.
 
 ```bash
 npx octopus-agent
 ```
 
-## ![Octopus Demo](https://raw.githubusercontent.com/Codewithpabitra/Octopus/main/assets/demo.png)
+No complicated workflow builder. No unnecessary interfaces. Just tell Octopus what you need.
 
-## Tentacles (what it can do)
+## 🎬 See Octopus in action
 
-### ⚡ Shell
+<div align="center">
 
-Run any terminal command in plain English. Cross-platform Windows, Mac, Linux.
+<img src="https://raw.githubusercontent.com/Codewithpabitra/Octopus/main/assets/demo.png" alt="Octopus terminal demo" width="100%" />
 
-```
+</div>
+
+---
+
+## 🦑 Meet the tentacles
+
+Each tentacle gives Octopus a different capability.
+
+### ⚡ 1. Shell — Execute commands
+
+Run terminal commands using natural language.
+
+```text
 "show my running processes"
-"what is my IP address"
+"what is my IP address?"
 "list files in downloads"
 ```
 
-### 📁 File
+### 📁 2. File — Manage your files
 
 Read, write, search, and list files across your system.
 
-```
+```text
 "read ~/notes.txt"
 "write my ideas to ~/ideas.txt"
 "search for invoice files in documents"
 ```
 
-### ✉️ Email
+### ✉️ 3. Email — Send emails
 
-Send emails via Gmail. Octopus writes the subject and body from your description.
+Send emails through Gmail. Octopus generates the subject and message body from your instructions.
 
+```text
+"email John that the meeting is cancelled"
+"send Priya the project update"
 ```
-"email john that the meeting is cancelled"
-"send priya the project update"
-```
 
-### 🌐 Web
+### 🌐 4. Web — Browse the internet
 
-Scrape, screenshot, summarize pages and search the web via Google News RSS.
+Scrape pages, capture screenshots, summarize content, and search for news.
 
-```
-"search for latest AI news"
+```text
+"search for the latest AI news"
 "summarize https://dev.to/some-article"
-"take a screenshot of github.com/Codewithpabitra"
+"take a screenshot of github.com"
 "get the content from https://nodejs.org"
 ```
 
-### 🐼 Git
+### 🐙 5. Git — Your AI-powered Git assistant
 
-AI-powered git operations — from smart commits to repo intelligence.
+Perform Git operations and understand your repository using natural language.
 
-**Local operations:**
+**Local operations**
 
-```
+```text
 "show git status"
 "commit my changes with a good message"
 "show last 5 commits"
-"what changed in my files"
+"what changed in my files?"
 "undo my last commit"
 "create a branch called feature/auth"
-"what's in my stashes"
+"what's in my stashes?"
 "show stale branches older than 30 days"
 ```
 
-**Remote operations:**
+**Remote operations**
 
-```
+```text
 "push my changes"
 "pull latest from remote"
-"am I ahead or behind remote"
-"how many branches in remote repo"
-"what is the remote origin"
+"am I ahead or behind remote?"
+"how many branches in remote repo?"
+"what is the remote origin?"
 "fetch latest from remote"
 ```
 
-**AI powered:**
+**AI-powered operations**
 
-```
+```text
 "generate my standup"
 "write a PR description"
-"is it safe to push"
-"who has committed the most"
+"is it safe to push?"
+"who has committed the most?"
 "show repo stats"
 ```
 
-### ⎇ Supervisor
+### ⎇ 6. Supervisor — Multi-step task orchestration
 
-Multi-step tasks across tentacles, automatically detected — no special syntax needed.
+This is where Octopus becomes more than a collection of commands.
 
-```
-"check if safe to push, run tests, then push"
+The Supervisor automatically identifies tasks that require multiple tentacles, creates an execution plan, and coordinates the steps.
+
+No special syntax required.
+
+```text
+"check if it is safe to push, run tests, then push"
+
 "generate my standup and email it to my manager"
-"scrape a page, summarize it, save to a file"
+
+"scrape a page, summarize it, and save it to a file"
+
 "run a full security check before I deploy"
 ```
 
-Octopus plans the steps, asks for anything missing before running, executes in order, and stops cleanly if a step fails.
+**How it works:**
+
+1. Understands your request.
+2. Breaks it into smaller steps.
+3. Identifies the required tentacles.
+4. Executes the steps in order.
+5. Handles failures and stops cleanly when necessary.
 
 ---
 
-## Quick start
+## ⚡ Quick start
 
-### Option 1 — Run instantly (no install)
+### Option 1 — Run instantly
+
+No global installation required.
 
 ```bash
 npx octopus-agent
@@ -139,116 +186,180 @@ npx octopus-agent
 
 ```bash
 npm install -g octopus-agent
+```
+
+Start Octopus:
+
+```bash
 octopus
 ```
 
-### Option 3 — Clone and run locally
+### Option 3 — Run from source
 
 ```bash
 git clone https://github.com/Codewithpabitra/Octopus.git
+
 cd Octopus
+
 npm install
+
 npm run dev
 ```
 
 ---
 
-## Configuration
+## ⚙️ Configuration
 
-Run the setup wizard:
+Octopus requires a Groq API key.
+
+Get your free API key from:
+
+[console.groq.com](https://console.groq.com)
+
+### Run the setup wizard
 
 ```bash
 npm run setup
 ```
 
-Or create `.env` manually:
+Or configure your environment manually.
+
+Create a `.env` file in the project root:
 
 ```env
 GROQ_API_KEY=gsk_your_key_here
 GROQ_MODEL=openai/gpt-oss-120b
+
 GMAIL_USER=you@gmail.com
 GMAIL_APP_PASSWORD=xxxx xxxx xxxx xxxx
 ```
 
-> Get your free Groq API key at [console.groq.com](https://console.groq.com)
->
-> Gmail App Password: [myaccount.google.com](https://myaccount.google.com) → Security → App passwords
+**Environment variables**
+
+| Variable | Description |
+|---|---|
+| `GROQ_API_KEY` | Your Groq API key |
+| `GROQ_MODEL` | Groq model to use |
+| `GMAIL_USER` | Gmail account |
+| `GMAIL_APP_PASSWORD` | Gmail app password |
+
+For Gmail, generate an App Password from your Google Account security settings.
+
+[Google App Passwords](https://myaccount.google.com/apppasswords)
+
+> Never commit your `.env` file or expose your API keys publicly.
 
 ---
 
-## Commands
+## ⌨️ Commands
 
-| Command        | What it does                    |
-| -------------- | ------------------------------- |
-| `help`         | Show all tentacles and examples |
-| `clear memory` | Wipe conversation history       |
-| `exit`         | Quit Octopus                    |
-
----
-
-## Memory
-
-Octopus remembers your last 10 messages **across sessions**. Context is stored locally at `~/.octopus/memory.db` — nothing leaves your machine except the Groq API call.
+| Command | Description |
+|---|---|
+| `help` | Show available tentacles and examples |
+| `clear memory` | Clear conversation history |
+| `exit` | Exit Octopus |
 
 ---
 
-## Platform support
+## 🧠 Persistent memory
 
-| Platform | Status       |
-| -------- | ------------ |
-| Windows  | ✅ Supported |
-| macOS    | ✅ Supported |
-| Linux    | ✅ Supported |
+Octopus remembers your recent conversation context across sessions.
 
----
+Memory is stored locally on your machine:
 
-## Tech stack
+```text
+~/.octopus/memory.db
+```
 
-| Layer    | Technology                   |
-| -------- | ---------------------------- |
-| Runtime  | Node.js 18+                  |
-| Language | TypeScript                   |
-| AI / LLM | Groq — Llama 3.3 70B         |
-| Email    | Nodemailer + Gmail OAuth     |
-| Web      | Playwright + Google News RSS |
-| Git      | simple-git                   |
-| Supervisor      | Multi-agent Supervisor Architecture                 |
-| Memory   | SQLite via better-sqlite3    |
-| CLI      | Chalk + Ora                  |
+Octopus uses SQLite for persistent memory.
+
+Your local memory database stays on your machine; requests to the AI model are sent to Groq to generate responses.
 
 ---
 
-## Roadmap
+## 💻 Platform support
+
+| Platform | Support |
+|---|---|
+| Windows | ✅ Supported |
+| macOS | ✅ Supported |
+| Linux | ✅ Supported |
+
+---
+
+## 🛠️ Tech stack
+
+| Layer | Technology |
+|---|---|
+| Runtime | Node.js 18+ |
+| Language | TypeScript |
+| AI / LLM | Groq API |
+| Email | Nodemailer + Gmail |
+| Web | Playwright + Google News RSS |
+| Git | simple-git |
+| Supervisor | Multi-agent orchestration |
+| Memory | SQLite + better-sqlite3 |
+| Terminal UI | Chalk + Ora |
+
+---
+
+## 🗺️ Roadmap
 
 - [x] Shell tentacle
 - [x] File tentacle
 - [x] Email tentacle
-- [x] Web tentacle (scrape, screenshot, summarize, search)
-- [x] Git tentacle (15+ operations with AI)
-- [x] Cross-platform Windows + Mac + Linux
+- [x] Web tentacle — scraping, screenshots, summarization, and search
+- [x] Git tentacle — 15+ operations with AI
+- [x] Cross-platform support
 - [x] Persistent SQLite memory
+- [x] Pixel octopus terminal animation
 - [x] Landing page
-- [x] Supervisor mode (multi-step, multi-tentacle task orchestration)
+- [x] Supervisor — multi-step task orchestration
 - [ ] WhatsApp tentacle
 - [ ] Google Calendar tentacle
-- [ ] Session login for web (LinkedIn, GitHub private)
-- [ ] Plugin API for community tentacles
+- [ ] Session login for web services
+- [ ] Community plugin API
 
 ---
 
-## Contributing
+## 🤝 Contributing
 
-PRs are welcome. To add a new tentacle:
+Contributions are welcome!
 
-1. Create `src/tentacles/yourname.ts`
-2. Export an `execute` function
-3. Add the action type to `src/core/intentParser.ts`
-4. Wire it in `src/core/router.ts`
+Want to add a new tentacle?
+
+1. Create a file inside `src/tentacles/yourname.ts`.
+2. Export an `execute` function.
+3. Add the action type to `src/core/intentParser.ts`.
+4. Connect the tentacle in `src/core/router.ts`.
+5. Test your implementation and submit a pull request.
+
+Feel free to open issues for bugs, feature requests, or suggestions.
 
 ---
+
+## ⭐ Support the project
+
+If Octopus makes your workflow easier, consider giving the repository a star!
+
+It helps the project reach more developers and motivates further development.
 
 <div align="center">
 
-Built with Octopus by [Codewithpabitra](https://github.com/Codewithpabitra) &nbsp;|&nbsp; MIT License
+### BUILT TO LIVE IN YOUR TERMINAL.
+
+```text
+       ▄████▄
+     ▄████████▄
+    ███ ▄██▄ ███
+      ▀██████▀
+     ▌  ▌  ▌  ▌
+```
+
+**Built with curiosity by [Codewithpabitra](https://github.com/Codewithpabitra)**
+
+[![GitHub stars](https://img.shields.io/github/stars/Codewithpabitra/Octopus?style=social)](https://github.com/Codewithpabitra/Octopus)
+
+[GitHub](https://github.com/Codewithpabitra/Octopus) · [NPM](https://www.npmjs.com/package/octopus-agent) · [MIT License](LICENSE)
 
 </div>
