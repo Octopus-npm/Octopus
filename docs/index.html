@@ -1,1532 +1,573 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Octopus — Terminal AI Agent</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <style>
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      :root {
-        --bg: #f5f4f1;
-        --bg-row: #fbfaf8;
-        --ink: #16150f4;
-        --ink: #17160f;
-        --muted: #6f6d66;
-        --muted-2: #a7a49b;
-        --line: #e3e0d8;
-        --dark: #0c0c0c;
-        --dark-2: #161615;
-        --cyan: #00d9c0;
-        --cyan-deep: #067f70;
-        --font-mono: "JetBrains Mono", monospace;
-        --font-sans: "Inter", sans-serif;
-      }
-
-      html {
-        scroll-behavior: smooth;
-      }
-
-      body {
-        background: var(--bg);
-        color: var(--ink);
-        font-family: var(--font-sans);
-        line-height: 1.6;
-        overflow-x: hidden;
-      }
-
-      a {
-        color: inherit;
-      }
-
-      .wrap {
-        max-width: 1080px;
-        margin: 0 auto;
-        padding: 0 2rem;
-      }
-
-      /* ── NAV ── */
-      nav {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        z-index: 100;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 1.1rem 2rem;
-        background: #f5f4f1cc;
-        backdrop-filter: blur(14px);
-        border-bottom: 1px solid var(--line);
-      }
-
-      .nav-logo {
-        font-family: var(--font-mono);
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: var(--ink);
-        text-decoration: none;
-        letter-spacing: -0.5px;
-      }
-
-      .nav-links {
-        display: flex;
-        gap: 2rem;
-        list-style: none;
-      }
-
-      .nav-links a {
-        font-family: var(--font-mono);
-        font-size: 0.78rem;
-        color: var(--muted);
-        text-decoration: none;
-        transition: color 0.2s;
-      }
-
-      .nav-links a:hover {
-        color: var(--ink);
-      }
-
-      .nav-buttons {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-      }
-
-      .nav-cta {
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        color: var(--ink);
-        border: 1px solid var(--line);
-        padding: 0.4rem 0.85rem;
-        border-radius: 999px;
-        text-decoration: none;
-        white-space: nowrap;
-        transition:
-          border-color 0.2s,
-          color 0.2s;
-      }
-
-      .nav-cta:hover {
-        border-color: var(--cyan-deep);
-        color: var(--cyan-deep);
-      }
-
-      .nav-cta.primary {
-        background: var(--ink);
-        color: var(--bg);
-        border-color: var(--ink);
-      }
-
-      .nav-cta.primary:hover {
-        background: var(--cyan-deep);
-        border-color: var(--cyan-deep);
-        color: #fff;
-      }
-
-      /* ── HERO ── */
-      .hero {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 8rem 2rem 5rem;
-        text-align: center;
-      }
-
-      .eyebrow {
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        color: var(--cyan-deep);
-        letter-spacing: 0.15em;
-        text-transform: uppercase;
-        margin-bottom: 1.5rem;
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-      }
-
-      .eyebrow::before,
-      .eyebrow::after {
-        content: "";
-        display: block;
-        width: 2rem;
-        height: 1px;
-        background: var(--cyan-deep);
-        opacity: 0.5;
-      }
-
-      .hero-title {
-        font-family: var(--font-mono);
-        font-size: clamp(2.4rem, 7vw, 5.2rem);
-        font-weight: 700;
-        color: var(--ink);
-        letter-spacing: -2px;
-        line-height: 1.02;
-        margin-bottom: 1.25rem;
-      }
-
-      .hero-title span {
-        color: var(--cyan-deep);
-      }
-
-      .hero-sub {
-        font-size: clamp(0.95rem, 2vw, 1.1rem);
-        color: var(--muted);
-        max-width: 480px;
-        margin: 0 auto 2.5rem;
-        line-height: 1.7;
-      }
-
-      .hero-sub em {
-        color: var(--ink);
-        font-style: normal;
-        font-weight: 600;
-      }
-
-      /* ── INSTALL BOX ── */
-      .install-box {
-        display: inline-flex;
-        align-items: center;
-        gap: 1rem;
-        background: var(--bg-row);
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        padding: 0.7rem 0.6rem 0.7rem 1.4rem;
-        margin-bottom: 3.5rem;
-      }
-
-      .install-box::before {
-        content: "$";
-        font-family: var(--font-mono);
-        font-size: 0.9rem;
-        color: var(--cyan-deep);
-      }
-
-      .install-cmd {
-        font-family: var(--font-mono);
-        font-size: 0.92rem;
-        color: var(--ink);
-        letter-spacing: 0.02em;
-      }
-
-      .copy-btn {
-        background: var(--ink);
-        color: var(--bg);
-        border: none;
-        cursor: pointer;
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        padding: 0.45rem 0.9rem;
-        border-radius: 999px;
-        transition: background 0.2s;
-      }
-
-      .copy-btn:hover {
-        background: var(--cyan-deep);
-      }
-
-      /* ── TERMINAL DEMO (kept dark — the one deliberate dark surface) ── */
-      .terminal-wrap {
-        width: 100%;
-        max-width: 700px;
-        margin: 0 auto;
-      }
-
-      .terminal {
-        background: var(--dark);
-        border: 1px solid #232322;
-        border-radius: 14px;
-        overflow: hidden;
-        text-align: left;
-        box-shadow: 0 30px 60px -20px rgba(20, 20, 15, 0.35);
-      }
-
-      .terminal-bar {
-        background: var(--dark-2);
-        padding: 0.7rem 1.1rem;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        border-bottom: 1px solid #232322;
-      }
-
-      .dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-      }
-      .dot-r {
-        background: #ff5f57;
-      }
-      .dot-y {
-        background: #febc2e;
-      }
-      .dot-g {
-        background: #28c840;
-      }
-
-      .terminal-title {
-        font-family: var(--font-mono);
-        font-size: 0.7rem;
-        color: #666;
-        margin-left: auto;
-        margin-right: auto;
-      }
-
-      .terminal-body {
-        padding: 1.4rem 1.6rem;
-        font-family: var(--font-mono);
-        font-size: 0.8rem;
-        line-height: 1.8;
-        min-height: 280px;
-      }
-
-      .t-label {
-        color: #777;
-      }
-      .t-val {
-        color: #ccc;
-      }
-      .t-cursor {
-        display: inline-block;
-        width: 8px;
-        height: 14px;
-        background: var(--cyan);
-        vertical-align: middle;
-        animation: blink 1s step-end infinite;
-      }
-
-      @keyframes blink {
-        0%,
-        100% {
-          opacity: 1;
-        }
-        50% {
-          opacity: 0;
-        }
-      }
-
-      /* ── SECTIONS ── */
-      section {
-        padding: 6rem 2rem;
-      }
-
-      .section-label {
-        font-family: var(--font-mono);
-        font-size: 0.7rem;
-        color: var(--cyan-deep);
-        letter-spacing: 0.15em;
-        text-transform: uppercase;
-        margin-bottom: 1rem;
-      }
-
-      .section-title {
-        font-family: var(--font-mono);
-        font-size: clamp(1.7rem, 4vw, 2.6rem);
-        font-weight: 700;
-        color: var(--ink);
-        letter-spacing: -1px;
-        margin-bottom: 1rem;
-        line-height: 1.1;
-      }
-
-      .section-desc {
-        color: var(--muted);
-        font-size: 0.98rem;
-        max-width: 480px;
-        line-height: 1.7;
-        margin-bottom: 3.5rem;
-      }
-
-      /* ── CAPABILITIES — numbered rows, hover preview ── */
-      .cap-list {
-        border-top: 1px solid var(--line);
-      }
-
-      .cap-row {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 2rem;
-        padding: 2.1rem 1.25rem;
-        margin: 0 -1.25rem;
-        border-bottom: 1px solid var(--line);
-        border-radius: 16px;
-        text-decoration: none;
-        color: inherit;
-        transition: background 0.25s ease;
-      }
-
-      .cap-row:hover {
-        background: var(--bg-row);
-      }
-
-      .cap-main {
-        min-width: 0;
-        flex: 1;
-      }
-
-      .cap-heading {
-        display: flex;
-        align-items: baseline;
-        gap: 0.4rem;
-        flex-wrap: wrap;
-      }
-
-      .cap-num {
-        font-family: var(--font-mono);
-        font-weight: 700;
-        letter-spacing: -0.5px;
-        font-size: clamp(1.25rem, 2.6vw, 1.65rem);
-        color: var(--ink);
-      }
-
-      .cap-count {
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        color: var(--muted-2);
-        position: relative;
-        top: -0.6em;
-      }
-
-      .cap-desc {
-        margin-top: 0.6rem;
-        max-width: 440px;
-        font-size: 0.9rem;
-        color: var(--muted);
-        line-height: 1.65;
-      }
-
-      .cap-side {
-        display: flex;
-        align-items: center;
-        gap: 1.5rem;
-        flex-shrink: 0;
-      }
-
-      .cap-arrow {
-        width: 22px;
-        height: 22px;
-        flex-shrink: 0;
-        color: var(--ink);
-        transition: transform 0.3s ease;
-      }
-
-      .cap-row:hover .cap-arrow {
-        transform: translate(3px, -3px);
-      }
-
-      /* desktop hover-preview cards */
-      .cap-preview {
-        position: relative;
-        width: 150px;
-        height: 108px;
-      }
-
-      .cap-preview .stack {
-        position: absolute;
-        inset: 0;
-        opacity: 0;
-        transform: translateY(6px) scale(0.96);
-        transition:
-          opacity 0.3s ease,
-          transform 0.3s ease;
-      }
-
-      .cap-row:hover .cap-preview .stack {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-
-      .cap-term {
-        position: absolute;
-        left: 0;
-        top: 6px;
-        width: 108px;
-        height: 92px;
-        background: var(--dark);
-        border-radius: 10px;
-        padding: 10px;
-        transform: rotate(-5deg);
-        box-shadow: 0 18px 30px -12px rgba(20, 20, 15, 0.4);
-        font-family: var(--font-mono);
-        font-size: 6.4px;
-        line-height: 1.6;
-        color: #8f8f8a;
-      }
-
-      .cap-term .ln {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .cap-term .ln::before {
-        content: "❯ ";
-        color: var(--cyan);
-      }
-
-      .cap-badge {
-        position: absolute;
-        left: 46px;
-        top: 0;
-        width: 92px;
-        height: 92px;
-        background: #fff;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        transform: rotate(5deg);
-        box-shadow: 0 18px 30px -12px rgba(20, 20, 15, 0.18);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-      }
-
-      .cap-badge .ic {
-        font-size: 1.5rem;
-      }
-
-      .cap-badge .lb {
-        font-family: var(--font-mono);
-        font-size: 8px;
-        color: var(--muted);
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-      }
-
-      /* mobile static preview (chips) */
-      .cap-chips {
-        display: none;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-        margin-top: 0.9rem;
-      }
-
-      .cap-chips span {
-        font-family: var(--font-mono);
-        font-size: 0.68rem;
-        color: var(--muted);
-        background: var(--bg-row);
-        border: 1px solid var(--line);
-        padding: 0.3rem 0.6rem;
-        border-radius: 999px;
-      }
-
-      .cap-chips span::before {
-        content: "❯ ";
-        color: var(--cyan-deep);
-      }
-
-      /* ── WHY — numbered grid ── */
-      .why-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 0;
-        border-top: 1px solid var(--line);
-        border-left: 1px solid var(--line);
-      }
-
-      .why-card {
-        padding: 2.2rem 2rem;
-        border-right: 1px solid var(--line);
-        border-bottom: 1px solid var(--line);
-      }
-
-      .why-num {
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        color: var(--muted-2);
-        margin-bottom: 0.9rem;
-      }
-
-      .why-title {
-        font-family: var(--font-mono);
-        font-size: 0.98rem;
-        font-weight: 700;
-        color: var(--ink);
-        margin-bottom: 0.55rem;
-        letter-spacing: -0.2px;
-      }
-
-      .why-desc {
-        font-size: 0.86rem;
-        color: var(--muted);
-        line-height: 1.7;
-      }
-
-      /* ── COMPARISON ── */
-      .table-scroll {
-        overflow-x: auto;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .compare-table {
-        width: 100%;
-        min-width: 720px;
-        border-collapse: collapse;
-        font-family: var(--font-mono);
-        font-size: 0.78rem;
-      }
-
-      .compare-table th {
-        text-align: left;
-        padding: 0.9rem 1.1rem;
-        color: var(--muted);
-        font-weight: 500;
-        background: var(--bg-row);
-        border-bottom: 1px solid var(--line);
-        white-space: nowrap;
-      }
-
-      .compare-table td {
-        padding: 0.9rem 1.1rem;
-        border-bottom: 1px solid var(--line);
-        color: var(--muted);
-        white-space: nowrap;
-      }
-
-      .compare-table tr:last-child td {
-        border-bottom: none;
-      }
-
-      .compare-table td:first-child {
-        color: var(--ink);
-        font-weight: 500;
-      }
-
-      .compare-table tr.hi td {
-        background: #eafaf7;
-      }
-
-      .compare-table tr.hi td:first-child {
-        color: var(--cyan-deep);
-        font-weight: 700;
-      }
-
-      .check {
-        color: #1a9c50;
-      }
-      .cross {
-        color: var(--muted-2);
-      }
-      .hi .check {
-        color: var(--cyan-deep);
-        font-weight: 700;
-      }
-
-      /* ── CTA ── */
-      .cta-section {
-        text-align: center;
-        padding: 7rem 2rem;
-        border-top: 1px solid var(--line);
-      }
-
-      .cta-title {
-        font-family: var(--font-mono);
-        font-size: clamp(1.9rem, 5vw, 3.2rem);
-        font-weight: 700;
-        color: var(--ink);
-        letter-spacing: -1.5px;
-        margin-bottom: 0.75rem;
-      }
-
-      .cta-title span {
-        color: var(--cyan-deep);
-      }
-
-      .cta-sub {
-        color: var(--muted);
-        font-size: 0.95rem;
-        margin-bottom: 2.5rem;
-        max-width: 420px;
-        margin-left: auto;
-        margin-right: auto;
-      }
-
-      .cta-install {
-        display: inline-flex;
-        align-items: center;
-        gap: 1rem;
-        background: var(--dark);
-        border-radius: 999px;
-        padding: 1rem 1.75rem;
-        margin-bottom: 1.1rem;
-        cursor: pointer;
-      }
-
-      .cta-install span {
-        font-family: var(--font-mono);
-        font-size: 1rem;
-        color: #f0f0f0;
-      }
-
-      .cta-install .dollar {
-        color: var(--cyan);
-      }
-
-      .cta-note {
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        color: var(--muted-2);
-      }
-
-      /* ── FOOTER ── */
-      footer {
-        border-top: 1px solid var(--line);
-        padding: 2.2rem 2rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 1rem;
-      }
-
-      .footer-logo {
-        font-family: var(--font-mono);
-        font-size: 0.88rem;
-        color: var(--ink);
-        font-weight: 700;
-      }
-
-      .footer-links {
-        display: flex;
-        gap: 1.5rem;
-        list-style: none;
-      }
-
-      .footer-links a {
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        color: var(--muted);
-        text-decoration: none;
-        transition: color 0.2s;
-      }
-
-      .footer-links a:hover {
-        color: var(--ink);
-      }
-
-      .footer-copy {
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        color: var(--muted-2);
-      }
-
-      /* ── RESPONSIVE ── */
-      @media (hover: none), (max-width: 680px) {
-        .cap-side .cap-preview {
-          display: none;
-        }
-        .cap-chips {
-          display: flex;
-        }
-      }
-
-      @media (max-width: 900px) {
-        .why-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      @media (max-width: 680px) {
-        nav {
-          padding: 0.85rem 1.1rem;
-        }
-        .nav-links {
-          display: none;
-        }
-        .hero {
-          padding: 6.5rem 1.2rem 3.5rem;
-        }
-        section {
-          padding: 3.5rem 1.2rem;
-        }
-        .cta-section {
-          padding: 4.5rem 1.2rem;
-        }
-        .cap-row {
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 0.75rem;
-          padding: 1.75rem 1rem;
-          margin: 0 -1rem;
-        }
-        .cap-side {
-          width: 100%;
-          justify-content: flex-end;
-        }
-        .why-card {
-          padding: 1.75rem 1.25rem;
-        }
-        footer {
-          flex-direction: column;
-          align-items: flex-start;
-        }
-      }
-
-      @media (max-width: 420px) {
-        .install-box {
-          padding: 0.6rem 0.5rem 0.6rem 1.1rem;
-        }
-        .install-cmd {
-          font-size: 0.8rem;
-        }
-        .nav-cta {
-          font-size: 0.68rem;
-          padding: 0.35rem 0.65rem;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <!-- NAV -->
-    <nav>
-      <a href="#" class="nav-logo">🐙 octopus</a>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09080f" />
+  <meta name="description" content="Octopus is a terminal-native AI agent. Speak naturally, execute instantly." />
+  <title>Octopus — Your terminal, with a brain.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09080f;
+      --panel: #100f19;
+      --panel-2: #151321;
+      --ink: #f3f0ff;
+      --muted: #9b96ae;
+      --subtle: #625d74;
+      --line: #29243b;
+      --purple: #a879ff;
+      --purple-2: #7446db;
+      --cyan: #69f5e1;
+      --pink: #ff82c8;
+      --mono: "DM Mono", monospace;
+      --sans: "Space Grotesk", sans-serif;
+      --pixel: "DM Mono", monospace;
+      --wrap: 1160px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body {
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 75% 8%, rgba(116,70,219,.16), transparent 34rem),
+        radial-gradient(ellipse at 8% 38%, rgba(105,245,225,.06), transparent 30rem),
+        var(--bg);
+      font-family: var(--sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+      background-image: linear-gradient(rgba(168,121,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(168,121,255,.035) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .wrap { width: min(var(--wrap), calc(100% - 48px)); margin: 0 auto; }
+    .mono { font-family: var(--mono); }
+    .pixel-border { border: 1px solid var(--line); box-shadow: 4px 4px 0 rgba(0,0,0,.32); }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px; color: var(--cyan);
+      font: 11px var(--mono); letter-spacing: .16em; text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; background: var(--cyan); box-shadow: 0 0 14px var(--cyan); }
+    .section { padding: 112px 0; }
+    .section-head { max-width: 650px; margin-bottom: 48px; }
+    .section-head h2 { margin-top: 16px; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.02; letter-spacing: -.065em; }
+    .section-head p { color: var(--muted); margin-top: 18px; max-width: 570px; font-size: 1rem; }
+    .accent { color: var(--purple); }
+    .cyan { color: var(--cyan); }
+
+    /* Navigation */
+    .nav {
+      position: fixed; z-index: 20; top: 0; left: 0; right: 0; height: 76px;
+      display: flex; align-items: center; border-bottom: 1px solid rgba(41,36,59,.8);
+      background: rgba(9,8,15,.82); backdrop-filter: blur(18px);
+    }
+    .nav-inner { width: min(var(--wrap), calc(100% - 48px)); margin: auto; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font: 700 17px var(--mono); letter-spacing: -.06em; }
+    .brand-mark { color: var(--purple); font-size: 21px; text-shadow: 0 0 18px rgba(168,121,255,.6); }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a { color: var(--muted); font: 12px var(--mono); transition: color .2s; }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      display: inline-flex; justify-content: center; align-items: center; gap: 9px;
+      padding: 12px 17px; border: 1px solid var(--line); background: transparent;
+      color: var(--ink); font: 12px var(--mono); cursor: pointer; transition: .2s ease;
+    }
+    .btn:hover { transform: translate(-2px,-2px); box-shadow: 3px 3px 0 var(--purple-2); border-color: var(--purple); }
+    .btn-primary { color: #0b0911; background: var(--cyan); border-color: var(--cyan); font-weight: 500; }
+    .btn-primary:hover { background: #a1fff1; border-color: #a1fff1; box-shadow: 3px 3px 0 var(--purple); }
+    .mobile-menu { display: none; }
+
+    /* Hero */
+    .hero { min-height: 850px; padding: 150px 0 82px; display: flex; align-items: center; }
+    .hero-grid { display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: 48px; }
+    .hero-copy { position: relative; z-index: 2; }
+    .hero h1 { font-size: clamp(3.6rem, 7.3vw, 6.7rem); line-height: .91; letter-spacing: -.085em; margin: 24px 0; max-width: 690px; }
+    .hero h1 .line-two { display: block; color: var(--purple); text-shadow: 0 0 34px rgba(168,121,255,.16); }
+    .hero-copy > p { max-width: 540px; color: var(--muted); font-size: 1.08rem; line-height: 1.8; }
+    .hero-copy > p strong { color: var(--ink); font-weight: 600; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .install-line {
+      margin-top: 25px; display: inline-flex; align-items: center; gap: 15px; padding: 12px 14px;
+      background: #0e0d16; border: 1px solid var(--line); color: var(--muted); font: 12px var(--mono);
+    }
+    .install-line code { color: var(--cyan); font: inherit; }
+    .copy-inline { border: 0; background: transparent; color: var(--muted); cursor: pointer; font: 11px var(--mono); }
+    .copy-inline:hover { color: var(--ink); }
+    .hero-note { margin-top: 15px; color: var(--subtle); font: 10px var(--mono); }
+
+    /* Pixel octopus scene */
+    .octo-stage {
+      min-height: 500px; position: relative; display: grid; place-items: center; isolation: isolate;
+      border: 1px solid rgba(168,121,255,.18);
+      background: radial-gradient(ellipse at center, rgba(116,70,219,.16), transparent 58%), rgba(16,15,25,.38);
+      overflow: hidden;
+    }
+    .octo-stage::before {
+      content: ""; position: absolute; inset: 0; opacity: .4;
+      background-image: linear-gradient(rgba(168,121,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(168,121,255,.12) 1px, transparent 1px);
+      background-size: 24px 24px; mask-image: radial-gradient(ellipse, black, transparent 75%);
+    }
+    .stage-label { position: absolute; left: 18px; bottom: 16px; color: #716a87; font: 10px var(--mono); letter-spacing: .12em; }
+    .stage-coords { position: absolute; right: 18px; bottom: 16px; color: #716a87; font: 10px var(--mono); }
+    .pixel-spark { position: absolute; width: 5px; height: 5px; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); animation: twinkle 2s steps(2,end) infinite; }
+    .s1 { top: 18%; left: 17%; } .s2 { top: 30%; right: 15%; animation-delay: .7s; background: var(--pink); box-shadow: 0 0 12px var(--pink); }
+    .s3 { bottom: 25%; left: 23%; animation-delay: 1.2s; } .s4 { top: 14%; right: 30%; animation-delay: .3s; }
+    @keyframes twinkle { 50% { opacity: .15; transform: scale(.5); } }
+    .octo-wrap { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; transform: translateY(26px); }
+    .octo-aura { position: absolute; width: 270px; height: 270px; border-radius: 50%; background: rgba(139,91,255,.12); filter: blur(38px); z-index: -1; animation: aura 4s ease-in-out infinite; }
+    @keyframes aura { 50% { transform: scale(1.18); opacity: .65; } }
+    #octopus-art {
+      color: var(--purple); font: 700 clamp(12px, 1.5vw, 17px)/1.18 var(--mono);
+      white-space: pre; text-shadow: 0 0 18px rgba(168,121,255,.45);
+      filter: drop-shadow(0 10px 22px rgba(116,70,219,.2)); user-select: none;
+      animation: octo-bob 2.4s steps(4,end) infinite;
+    }
+    @keyframes octo-bob { 50% { transform: translateY(-7px); } }
+    .bubble {
+      position: absolute; z-index: 5; top: 7%; left: 50%; transform: translate(-50%, 12px) scale(.96);
+      width: max-content; max-width: min(270px, 76%); padding: 11px 14px;
+      color: var(--ink); background: #f3efff; border: 2px solid #c3a5ff;
+      box-shadow: 5px 5px 0 rgba(116,70,219,.55); font: 11px var(--mono);
+      opacity: 0; transition: opacity .25s, transform .25s;
+    }
+    .bubble::after {
+      content: ""; position: absolute; left: 50%; bottom: -9px; width: 13px; height: 13px;
+      background: #f3efff; border-right: 2px solid #c3a5ff; border-bottom: 2px solid #c3a5ff;
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .bubble.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    .bubble .bubble-tag { display: block; margin-bottom: 4px; color: #7650bd; font-size: 9px; letter-spacing: .1em; }
+    .octo-status { margin-top: 24px; display: flex; align-items: center; gap: 8px; color: var(--cyan); font: 10px var(--mono); letter-spacing: .08em; }
+    .status-dot { width: 6px; height: 6px; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: blink 1.2s steps(2,end) infinite; }
+    @keyframes blink { 50% { opacity: .2; } }
+
+    /* Terminal */
+    .terminal-section { padding: 0 0 95px; }
+    .terminal-shell { max-width: 920px; margin: auto; background: #0b0a11; border: 1px solid #302943; box-shadow: 9px 9px 0 rgba(116,70,219,.12); }
+    .terminal-top { height: 43px; display: flex; align-items: center; gap: 7px; padding: 0 15px; background: #151321; border-bottom: 1px solid #302943; }
+    .window-dot { width: 8px; height: 8px; background: #514b60; }
+    .window-dot:first-child { background: #ff6c8a; } .window-dot:nth-child(2) { background: #ffc66d; } .window-dot:nth-child(3) { background: #69f5b0; }
+    .terminal-caption { margin: 0 auto; color: #777187; font: 10px var(--mono); }
+    .terminal-content { min-height: 245px; padding: 25px 30px; color: #aaa4bb; font: 12px/2 var(--mono); }
+    .terminal-content .dim { color: #6e687f; }
+    .terminal-content .purple { color: var(--purple); }
+    .terminal-content .green { color: #75efad; }
+    .terminal-content .cyan { color: var(--cyan); }
+    #demo-lines { margin-top: 8px; }
+    .terminal-bottom { display: flex; justify-content: space-between; padding: 10px 16px; border-top: 1px solid #211d2e; color: #625d72; font: 9px var(--mono); }
+
+    /* Capability cards */
+    .cap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .cap-card {
+      min-height: 240px; padding: 24px; position: relative; overflow: hidden;
+      background: linear-gradient(145deg, rgba(21,19,33,.96), rgba(13,12,20,.96));
+      border: 1px solid var(--line); transition: transform .25s, border-color .25s, box-shadow .25s;
+    }
+    .cap-card:hover { transform: translateY(-5px); border-color: var(--purple); box-shadow: 5px 5px 0 rgba(116,70,219,.25); }
+    .cap-card::after { content: ""; position: absolute; width: 110px; height: 110px; right: -55px; bottom: -55px; border: 1px solid rgba(168,121,255,.16); transform: rotate(45deg); }
+    .cap-index { color: var(--purple); font: 11px var(--mono); }
+    .cap-icon { margin: 20px 0 13px; color: var(--cyan); font: 22px var(--mono); }
+    .cap-card h3 { font-size: 19px; letter-spacing: -.04em; }
+    .cap-card p { margin-top: 9px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .cap-example { display: inline-block; margin-top: 17px; color: #8d849f; font: 10px var(--mono); }
+
+    /* Flow strip */
+    .flow-grid { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); }
+    .flow-step { padding: 24px; border-right: 1px solid var(--line); background: rgba(16,15,25,.65); }
+    .flow-step:last-child { border-right: 0; }
+    .flow-num { color: var(--cyan); font: 11px var(--mono); }
+    .flow-step h3 { margin: 18px 0 7px; font: 500 15px var(--mono); }
+    .flow-step p { color: var(--muted); font-size: 12px; }
+
+    /* Reasons / feature bands */
+    .reason-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .reason { padding: 27px; background: var(--bg); }
+    .reason-num { color: var(--purple); font: 11px var(--mono); }
+    .reason h3 { margin: 12px 0 7px; font-size: 17px; }
+    .reason p { color: var(--muted); font-size: 13px; max-width: 450px; }
+
+    /* Install */
+    .install-panel {
+      position: relative; overflow: hidden; padding: 66px 30px; text-align: center;
+      border: 1px solid rgba(168,121,255,.4);
+      background: radial-gradient(ellipse at 50% 0%, rgba(116,70,219,.24), transparent 65%), #100e19;
+    }
+    .install-panel::before, .install-panel::after { content: "010101"; position: absolute; color: rgba(168,121,255,.1); font: 12px var(--mono); letter-spacing: .4em; }
+    .install-panel::before { top: 22px; left: 25px; } .install-panel::after { bottom: 22px; right: 25px; }
+    .install-panel h2 { margin: 16px 0 12px; font-size: clamp(2.3rem, 5vw, 4.2rem); letter-spacing: -.07em; line-height: 1; }
+    .install-panel p { color: var(--muted); max-width: 500px; margin: 0 auto 27px; font-size: 14px; }
+    .install-command { display: inline-flex; align-items: center; gap: 14px; padding: 14px 18px; border: 1px solid #4b3a70; background: #08070d; font: 13px var(--mono); }
+    .install-command code { color: var(--cyan); }
+    .install-command button { border: 0; color: var(--purple); background: transparent; cursor: pointer; font: 11px var(--mono); }
+    .install-hint { display: block; margin-top: 16px; color: var(--subtle); font: 10px var(--mono); }
+
+    footer { padding: 28px 0; border-top: 1px solid var(--line); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 22px; list-style: none; }
+    .footer-links a, .footer-copy { color: var(--subtle); font: 10px var(--mono); }
+    .footer-links a:hover { color: var(--cyan); }
+    .footer-copy { text-align: right; }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 35px; }
+      .hero { padding-top: 130px; }
+      .hero-copy { text-align: center; }
+      .hero-copy > p { margin: auto; }
+      .hero-actions, .install-line { justify-content: center; }
+      .hero-note { text-align: center; }
+      .octo-stage { min-height: 460px; max-width: 620px; width: 100%; margin: auto; }
+      .cap-grid { grid-template-columns: repeat(2, 1fr); }
+      .flow-grid { grid-template-columns: repeat(2, 1fr); }
+      .flow-step:nth-child(2) { border-right: 0; }
+      .flow-step:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    }
+    @media (max-width: 640px) {
+      .wrap, .nav-inner { width: min(100% - 32px, var(--wrap)); }
+      .nav { height: 66px; }
+      .nav-links { display: none; }
+      .nav-actions .btn:first-child { display: none; }
+      .nav-actions .btn { padding: 10px 12px; }
+      .hero { min-height: auto; padding: 120px 0 55px; }
+      .hero h1 { font-size: clamp(3.1rem, 16vw, 5rem); }
+      .hero-copy > p { font-size: .95rem; }
+      .octo-stage { min-height: 390px; }
+      #octopus-art { font-size: clamp(10px, 2.6vw, 15px); }
+      .bubble { top: 7%; font-size: 9px; }
+      .section { padding: 75px 0; }
+      .cap-grid, .reason-grid { grid-template-columns: 1fr; }
+      .cap-card { min-height: 205px; }
+      .flow-grid { grid-template-columns: 1fr; }
+      .flow-step { border-right: 0; border-bottom: 1px solid var(--line); }
+      .flow-step:last-child { border-bottom: 0; }
+      .terminal-content { padding: 19px 15px; font-size: 10px; min-height: 260px; overflow-wrap: anywhere; }
+      .install-panel { padding: 55px 18px; }
+      .install-command { font-size: 11px; gap: 9px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+      .footer-copy { text-align: left; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#" aria-label="Octopus home"><span class="brand-mark">[O]</span> OCTOPUS<span class="cyan">_</span></a>
       <ul class="nav-links">
-        <li><a href="#tentacles">tentacles</a></li>
-        <li><a href="#why">why octopus</a></li>
-        <li><a href="#install">install</a></li>
+        <li><a href="#capabilities">CAPABILITIES</a></li>
+        <li><a href="#workflow">HOW IT WORKS</a></li>
+        <li><a href="#why">WHY OCTOPUS</a></li>
       </ul>
-      <div class="nav-buttons">
-        <a
-          href="https://www.npmjs.com/package/octopus-agent"
-          target="_blank"
-          class="nav-cta"
-          >npm →</a
-        >
-        <a
-          href="https://github.com/Codewithpabitra/octopus"
-          target="_blank"
-          class="nav-cta primary"
-          >github →</a
-        >
+      <div class="nav-actions">
+        <a class="btn" href="https://www.npmjs.com/package/octopus-agent" target="_blank" rel="noreferrer">NPM ↗</a>
+        <a class="btn btn-primary" href="https://github.com/Codewithpabitra/octopus" target="_blank" rel="noreferrer">GITHUB ↗</a>
       </div>
-    </nav>
+    </div>
+  </nav>
 
-    <!-- HERO -->
+  <main>
     <section class="hero">
-      <div class="eyebrow">terminal multi-agent system</div>
-
-      <h1 class="hero-title">
-        Your terminal.<br />
-        <span>Now thinks.</span>
-      </h1>
-
-      <p class="hero-sub">
-        Octopus understands <em>plain English</em> and executes real tasks —
-        emails, files, shell commands, git operations, web search. No GUI. No
-        complex setup. Just your terminal.
-      </p>
-
-      <div class="install-box">
-        <span class="install-cmd" id="install-cmd">npx octopus-agent</span>
-        <button class="copy-btn" onclick="copyInstall()">copy</button>
-      </div>
-
-      <!-- LIVE TERMINAL DEMO -->
-      <div class="terminal-wrap">
-        <div class="terminal">
-          <div class="terminal-bar">
-            <div class="dot dot-r"></div>
-            <div class="dot dot-y"></div>
-            <div class="dot dot-g"></div>
-            <span class="terminal-title">octopus — terminal ai agent</span>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">TERMINAL-NATIVE AI AGENT</span>
+          <h1>Your terminal.<span class="line-two">A little smarter.</span></h1>
+          <p>
+            Meet <strong>Octopus</strong> — the AI agent that turns plain English into real work.
+            Ask it to manage files, run commands, search the web, handle Git, or coordinate
+            multi-step tasks. No dashboard. Just your terminal.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#install">GET STARTED <span>↗</span></a>
+            <a class="btn" href="https://github.com/Codewithpabitra/octopus" target="_blank" rel="noreferrer">EXPLORE THE SOURCE ↗</a>
           </div>
-          <div class="terminal-body" id="terminal-output">
-            <div>
-              <span class="t-label"> model </span
-              ><span class="t-val">openai/gpt-oss-120b via groq</span>
-            </div>
-            <div>
-              <span class="t-label"> platform </span
-              ><span class="t-val">windows / macos / linux</span>
-            </div>
-            <div>
-              <span class="t-label"> memory </span
-              ><span class="t-val">last 10 messages (sqlite)</span>
-            </div>
-            <br />
-            <div id="demo-lines"></div>
+          <div class="install-line">
+            <span>$</span><code>npx octopus-agent</code>
+            <button class="copy-inline" data-copy>COPY</button>
           </div>
+          <p class="hero-note">NODE.JS · WINDOWS / MACOS / LINUX · POWERED BY GROQ</p>
+        </div>
+
+        <div class="octo-stage pixel-border" aria-label="Animated pixel octopus assistant">
+          <i class="pixel-spark s1"></i><i class="pixel-spark s2"></i><i class="pixel-spark s3"></i><i class="pixel-spark s4"></i>
+          <div class="bubble" id="octo-bubble" role="status" aria-live="polite">
+            <span class="bubble-tag">OCTOPUS // THINKING</span>
+            <span id="bubble-message">What should we build today?</span>
+          </div>
+          <div class="octo-wrap">
+            <div class="octo-aura"></div>
+            <pre id="octopus-art" aria-hidden="true"></pre>
+            <div class="octo-status"><span class="status-dot"></span> READY FOR YOUR NEXT COMMAND</div>
+          </div>
+          <span class="stage-label">SPRITE_ANIMATION // 04 FRAMES</span>
+          <span class="stage-coords">X: 0084 · Y: 0021</span>
         </div>
       </div>
     </section>
 
-    <!-- TENTACLES -->
-    <section id="tentacles">
+    <section class="terminal-section">
       <div class="wrap">
-        <p class="section-label">capabilities</p>
-        <h2 class="section-title">Five tentacles.<br />Infinite tasks.</h2>
-        <p class="section-desc">
-          Each tentacle is powered by a specialized AI agent. Octopus plans
-          tasks, selects the right agents, and coordinates execution
-          automatically.
-        </p>
-
-        <div class="cap-list">
-          <!-- 01 shell -->
-          <a href="#" class="cap-row">
-            <div class="cap-main">
-              <div class="cap-heading">
-                <span class="cap-num">01 — Shell</span>
-                <sup class="cap-count">(3)</sup>
-              </div>
-              <p class="cap-desc">
-                Run any terminal command in plain English. Cross-platform —
-                Windows, Mac, Linux.
-              </p>
-              <div class="cap-chips">
-                <span>show my running processes</span>
-                <span>what is my IP address</span>
-                <span>list files in downloads</span>
-              </div>
+        <div class="terminal-shell">
+          <div class="terminal-top"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="terminal-caption">octopus@localhost: ~</span></div>
+          <div class="terminal-content">
+            <div><span class="dim">octopus</span> <span class="purple">v1.x</span> <span class="dim">— terminal AI agent</span></div>
+            <div><span class="dim">model</span> &nbsp;&nbsp;openai/gpt-oss-120b via Groq</div>
+            <div><span class="dim">system</span> &nbsp;Windows · macOS · Linux</div>
+            <div id="demo-lines">
+              <div><span class="cyan">❯</span> <span id="demo-prompt"></span><span class="t-cursor">█</span></div>
             </div>
-            <div class="cap-side">
-              <div class="cap-preview">
-                <div class="stack">
-                  <div class="cap-term">
-                    <div class="ln">show my running processes</div>
-                    <div class="ln">what is my IP address</div>
-                  </div>
-                  <div class="cap-badge">
-                    <span class="ic">⚡</span>
-                    <span class="lb">shell</span>
-                  </div>
-                </div>
-              </div>
-              <svg
-                class="cap-arrow"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path
-                  d="M7 17L17 7M17 7H8M17 7V16"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </div>
-          </a>
-
-          <!-- 02 file -->
-          <a href="#" class="cap-row">
-            <div class="cap-main">
-              <div class="cap-heading">
-                <span class="cap-num">02 — File</span>
-                <sup class="cap-count">(3)</sup>
-              </div>
-              <p class="cap-desc">
-                Read, write, search, and list files. Understands paths, home
-                directory, and nested search.
-              </p>
-              <div class="cap-chips">
-                <span>read ~/notes.txt</span>
-                <span>write my ideas to ~/ideas.txt</span>
-                <span>search for invoice files</span>
-              </div>
-            </div>
-            <div class="cap-side">
-              <div class="cap-preview">
-                <div class="stack">
-                  <div class="cap-term">
-                    <div class="ln">read ~/notes.txt</div>
-                    <div class="ln">search invoice files</div>
-                  </div>
-                  <div class="cap-badge">
-                    <span class="ic">📁</span>
-                    <span class="lb">file</span>
-                  </div>
-                </div>
-              </div>
-              <svg
-                class="cap-arrow"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path
-                  d="M7 17L17 7M17 7H8M17 7V16"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </div>
-          </a>
-
-          <!-- 03 email -->
-          <a href="#" class="cap-row">
-            <div class="cap-main">
-              <div class="cap-heading">
-                <span class="cap-num">03 — Email</span>
-                <sup class="cap-count">(3)</sup>
-              </div>
-              <p class="cap-desc">
-                Send emails via Gmail. Octopus writes the subject and body from
-                your description.
-              </p>
-              <div class="cap-chips">
-                <span>email john that meeting is cancelled</span>
-                <span>send priya the project update</span>
-                <span>email team about deadline change</span>
-              </div>
-            </div>
-            <div class="cap-side">
-              <div class="cap-preview">
-                <div class="stack">
-                  <div class="cap-term">
-                    <div class="ln">email john: meeting off</div>
-                    <div class="ln">send priya update</div>
-                  </div>
-                  <div class="cap-badge">
-                    <span class="ic">✉️</span>
-                    <span class="lb">email</span>
-                  </div>
-                </div>
-              </div>
-              <svg
-                class="cap-arrow"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path
-                  d="M7 17L17 7M17 7H8M17 7V16"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </div>
-          </a>
-
-          <!-- 04 web -->
-          <a href="#" class="cap-row">
-            <div class="cap-main">
-              <div class="cap-heading">
-                <span class="cap-num">04 — Web</span>
-                <sup class="cap-count">(3)</sup>
-              </div>
-              <p class="cap-desc">
-                Scrape, screenshot, summarize, and search the web. Powered by
-                Playwright + Google News RSS.
-              </p>
-              <div class="cap-chips">
-                <span>search for latest AI news</span>
-                <span>summarize https://dev.to/post</span>
-                <span>screenshot github.com/profile</span>
-              </div>
-            </div>
-            <div class="cap-side">
-              <div class="cap-preview">
-                <div class="stack">
-                  <div class="cap-term">
-                    <div class="ln">search latest AI news</div>
-                    <div class="ln">summarize dev.to/post</div>
-                  </div>
-                  <div class="cap-badge">
-                    <span class="ic">🌐</span>
-                    <span class="lb">web</span>
-                  </div>
-                </div>
-              </div>
-              <svg
-                class="cap-arrow"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path
-                  d="M7 17L17 7M17 7H8M17 7V16"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </div>
-          </a>
-
-          <!-- 05 git -->
-          <a href="#" class="cap-row">
-            <div class="cap-main">
-              <div class="cap-heading">
-                <span class="cap-num">05 — Git</span>
-                <sup class="cap-count">(5)</sup>
-              </div>
-              <p class="cap-desc">
-                AI-powered git operations — smart commits, PR descriptions,
-                standup generator, safety checks and more.
-              </p>
-              <div class="cap-chips">
-                <span>commit my changes with a good message</span>
-                <span>generate my standup</span>
-                <span>write a PR description</span>
-                <span>is it safe to push</span>
-                <span>am I ahead or behind remote</span>
-              </div>
-            </div>
-            <div class="cap-side">
-              <div class="cap-preview">
-                <div class="stack">
-                  <div class="cap-term">
-                    <div class="ln">commit with good message</div>
-                    <div class="ln">generate my standup</div>
-                  </div>
-                  <div class="cap-badge">
-                    <span class="ic">⎇</span>
-                    <span class="lb">git</span>
-                  </div>
-                </div>
-              </div>
-              <svg
-                class="cap-arrow"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path
-                  d="M7 17L17 7M17 7H8M17 7V16"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </div>
-          </a>
-
-          <!-- 06 multi-agent -->
-          <a href="#" class="cap-row">
-            <div class="cap-main">
-              <div class="cap-heading">
-                <span class="cap-num">06 — Multi-Agent</span>
-                <sup class="cap-count">(3)</sup>
-              </div>
-              <p class="cap-desc">
-                Complex tasks are broken into smaller steps and delegated across
-                specialized agents automatically.
-              </p>
-              <div class="cap-chips">
-                <span>research and summarize AI startups</span>
-                <span>analyze repo and generate PR</span>
-                <span
-                  >check the repo status and mail the manager about the status
-                  of teh project</span
-                >
-              </div>
-            </div>
-            <div class="cap-side">
-              <div class="cap-preview">
-                <div class="stack">
-                  <div class="cap-term">
-                    <div class="ln">research AI startups</div>
-                    <div class="ln">analyze repo, gen PR</div>
-                  </div>
-                  <div class="cap-badge">
-                    <span class="ic">🧠</span>
-                    <span class="lb">multi-agent</span>
-                  </div>
-                </div>
-              </div>
-              <svg
-                class="cap-arrow"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path
-                  d="M7 17L17 7M17 7H8M17 7V16"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </div>
-          </a>
+          </div>
+          <div class="terminal-bottom"><span>● AGENT ONLINE</span><span>LIVE DEMO // SIMULATED OUTPUT</span></div>
         </div>
       </div>
     </section>
 
-    <!-- WHY -->
-    <section id="why">
+    <section class="section" id="capabilities">
       <div class="wrap">
-        <p class="section-label">why octopus</p>
-        <h2 class="section-title">Everything else<br />has a catch.</h2>
-        <p class="section-desc">
-          ChatGPT answers but can't act. n8n acts but needs a GUI. Shell scripts
-          act but need you to write them. Octopus just does it.
-        </p>
-
-        <div class="why-grid">
-          <div class="why-card">
-            <div class="why-num">01</div>
-            <div class="why-title">no GUI required</div>
-            <p class="why-desc">
-              Everything runs in your terminal. If you live in the command line,
-              Octopus lives there too.
-            </p>
-          </div>
-          <div class="why-card">
-            <div class="why-num">02</div>
-            <div class="why-title">cross-platform</div>
-            <p class="why-desc">
-              Detects Windows, Mac, or Linux at runtime and generates the right
-              commands for your OS automatically.
-            </p>
-          </div>
-          <div class="why-card">
-            <div class="why-num">03</div>
-            <div class="why-title">memory that persists</div>
-            <p class="why-desc">
-              Remembers the last 10 messages across sessions using local SQLite.
-              Context survives restarts.
-            </p>
-          </div>
-          <div class="why-card">
-            <div class="why-num">04</div>
-            <div class="why-title">safety first</div>
-            <p class="why-desc">
-              Dangerous commands require confirmation. Destructive shell
-              operations are blocked entirely.
-            </p>
-          </div>
-          <div class="why-card">
-            <div class="why-num">05</div>
-            <div class="why-title">blazing fast</div>
-            <p class="why-desc">
-              Powered by Groq — Llama 3.3 70B at ~300ms. Intent parsed and
-              executed before you finish reading.
-            </p>
-          </div>
-          <div class="why-card">
-            <div class="why-num">06</div>
-            <div class="why-title">open and extensible</div>
-            <p class="why-desc">
-              Add new tentacles in one file. The plugin architecture is simple
-              by design — no framework needed.
-            </p>
-          </div>
-          <div class="why-card">
-            <div class="why-num">07</div>
-            <div class="why-title">AI git operations</div>
-            <p class="why-desc">
-              Writes commit messages from your diff, generates standups, checks
-              for leaked secrets before push, and explains what changed in plain
-              English.
-            </p>
-          </div>
-          <div class="why-card">
-            <div class="why-num">08</div>
-            <div class="why-title">multi-agent orchestration</div>
-            <p class="why-desc">
-              Planner, researcher, git, and execution agents collaborate
-              automatically to solve larger tasks that a single agent cannot
-              handle efficiently.
-            </p>
-          </div>
+        <div class="section-head">
+          <span class="eyebrow">THE TENTACLES</span>
+          <h2>One agent.<br><span class="accent">Many ways to get things done.</span></h2>
+          <p>Octopus understands what you mean, chooses the right capability, and gets to work. Complex requests can be planned and delegated across specialized agents.</p>
+        </div>
+        <div class="cap-grid">
+          <article class="cap-card">
+            <span class="cap-index">01 / EXECUTION</span><div class="cap-icon">$_</div>
+            <h3>Shell commands</h3><p>Run terminal commands using natural language, with platform-aware command generation.</p>
+            <span class="cap-example">“show my running processes”</span>
+          </article>
+          <article class="cap-card">
+            <span class="cap-index">02 / FILE SYSTEM</span><div class="cap-icon">[FILE]</div>
+            <h3>File operations</h3><p>Read, write, list, and search files across folders and project directories.</p>
+            <span class="cap-example">“find every invoice PDF”</span>
+          </article>
+          <article class="cap-card">
+            <span class="cap-index">03 / COMMUNICATION</span><div class="cap-icon">@_</div>
+            <h3>Email actions</h3><p>Draft and send emails through the connected Gmail workflow, with confirmation for actions.</p>
+            <span class="cap-example">“email the team this update”</span>
+          </article>
+          <article class="cap-card">
+            <span class="cap-index">04 / THE INTERNET</span><div class="cap-icon">://</div>
+            <h3>Web research</h3><p>Search the web, summarize pages, and capture screenshots for research tasks.</p>
+            <span class="cap-example">“summarize this documentation”</span>
+          </article>
+          <article class="cap-card">
+            <span class="cap-index">05 / VERSION CONTROL</span><div class="cap-icon">&lt;git&gt;</div>
+            <h3>Git workflows</h3><p>Understand repository state, help with commits, prepare PR descriptions, and inspect changes.</p>
+            <span class="cap-example">“is it safe to push?”</span>
+          </article>
+          <article class="cap-card">
+            <span class="cap-index">06 / ORCHESTRATION</span><div class="cap-icon">{...}</div>
+            <h3>Multi-agent tasks</h3><p>Break larger requests into steps and coordinate the right agents to complete the workflow.</p>
+            <span class="cap-example">“analyze my repo and write release notes”</span>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- COMPARISON -->
-    <section>
+    <section class="section" id="workflow">
       <div class="wrap">
-        <p class="section-label">comparison</p>
-        <h2 class="section-title">How it stacks up.</h2>
-        <p class="section-desc">
-          Octopus occupies a gap that nothing else fills — terminal-native,
-          action-oriented, no setup friction.
-        </p>
-
-        <div class="table-scroll">
-          <table class="compare-table">
-            <thead>
-              <tr>
-                <th>tool</th>
-                <th>terminal-native</th>
-                <th>no GUI setup</th>
-                <th>AI Powered</th>
-                <th>email actions</th>
-                <th>web scraping</th>
-                <th>multi-agent</th>
-                <th>any user</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>ChatGPT / Claude</td>
-                <td class="cross">✗</td>
-                <td class="cross">✗</td>
-                <td class="check">✓</td>
-                <td class="cross">✗</td>
-                <td class="cross">✗</td>
-                <td class="cross">✗</td>
-                <td class="check">✓</td>
-              </tr>
-              <tr>
-                <td>n8n / Zapier</td>
-                <td class="cross">✗</td>
-                <td class="cross">✗</td>
-                <td class="check">✓</td>
-                <td class="check">✓</td>
-                <td class="check">✓</td>
-                <td class="cross">✗</td>
-                <td class="check">✓</td>
-              </tr>
-              <tr>
-                <td>Claude Code</td>
-                <td class="check">✓</td>
-                <td class="check">✓</td>
-                <td class="check">✓</td>
-                <td class="cross">✗</td>
-                <td class="cross">✗</td>
-                <td class="check">✓</td>
-                <td class="cross">✗ devs only</td>
-              </tr>
-              <tr>
-                <td>Shell scripts</td>
-                <td class="check">✓</td>
-                <td class="check">✓</td>
-                <td class="cross">✗</td>
-                <td class="cross">✗</td>
-                <td class="cross">✗</td>
-                <td class="cross">✗</td>
-                <td class="cross">✗ devs only</td>
-              </tr>
-              <tr class="hi">
-                <td>🐙 octopus</td>
-                <td class="check">✓</td>
-                <td class="check">✓</td>
-                <td class="check">✓</td>
-                <td class="check">✓</td>
-                <td class="check">✓</td>
-                <td class="check">✓</td>
-                <td class="check">✓ everyone</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="section-head">
+          <span class="eyebrow">UNDER THE HOOD</span>
+          <h2>From plain English<br>to <span class="cyan">done.</span></h2>
+          <p>No command syntax to memorize. Tell Octopus what you need, then follow the work as it happens.</p>
+        </div>
+        <div class="flow-grid">
+          <div class="flow-step"><span class="flow-num">STEP_01</span><h3>YOU ASK</h3><p>Describe the outcome in everyday language.</p></div>
+          <div class="flow-step"><span class="flow-num">STEP_02</span><h3>OCTOPUS PLANS</h3><p>It understands intent and creates steps for complex tasks.</p></div>
+          <div class="flow-step"><span class="flow-num">STEP_03</span><h3>AGENTS ACT</h3><p>The relevant tools and specialized agents execute the work.</p></div>
+          <div class="flow-step"><span class="flow-num">STEP_04</span><h3>YOU REVIEW</h3><p>See results, confirmations, and a clear summary.</p></div>
         </div>
       </div>
     </section>
 
-    <!-- INSTALL CTA -->
-    <section class="cta-section" id="install">
-      <p class="section-label" style="justify-content: center; display: flex">
-        get started
-      </p>
-      <h2 class="cta-title">One command.<br /><span>That's it.</span></h2>
-      <p class="cta-sub">
-        A complete multi-agent AI system running directly inside your terminal.
-        No account. No dashboard.
-      </p>
-
-      <div>
-        <div class="cta-install" onclick="copyCta()">
-          <span class="dollar">$</span>
-          <span id="cta-cmd">npx octopus-agent</span>
+    <section class="section" id="why">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">BUILT FOR THE COMMAND LINE</span>
+          <h2>Less context switching.<br><span class="accent">More getting things done.</span></h2>
         </div>
-        <br /><br />
-        <p class="cta-note">
-          get a free groq api key at console.groq.com → run setup wizard →
-          you're in
-        </p>
+        <div class="reason-grid">
+          <article class="reason"><span class="reason-num">01</span><h3>Terminal-native</h3><p>Work where your projects already live. No separate dashboard required.</p></article>
+          <article class="reason"><span class="reason-num">02</span><h3>Cross-platform</h3><p>Designed to work across Windows, macOS, and Linux.</p></article>
+          <article class="reason"><span class="reason-num">03</span><h3>Conversation memory</h3><p>Retain recent conversation context so follow-up requests make sense.</p></article>
+          <article class="reason"><span class="reason-num">04</span><h3>Safety-aware execution</h3><p>Confirmation steps help keep sensitive actions under your control.</p></article>
+          <article class="reason"><span class="reason-num">05</span><h3>Groq-powered</h3><p>Uses Groq-hosted models for fast language-model responses.</p></article>
+          <article class="reason"><span class="reason-num">06</span><h3>Open source</h3><p>Explore the code, report issues, and contribute to the project on GitHub.</p></article>
+        </div>
       </div>
     </section>
 
-    <!-- FOOTER -->
-    <footer>
-      <span class="footer-logo">🐙 octopus</span>
+    <section class="section" id="install">
+      <div class="wrap">
+        <div class="install-panel pixel-border">
+          <span class="eyebrow">BOOT UP OCTOPUS</span>
+          <h2>Your terminal is<br><span class="accent">ready for more.</span></h2>
+          <p>Install Octopus, complete the setup with your Groq API key, and start giving your terminal tasks in plain English.</p>
+          <div class="install-command"><span class="cyan">$</span><code>npx octopus-agent</code><button data-copy>COPY</button></div>
+          <span class="install-hint">NEED A GROQ API KEY? GET ONE AT console.groq.com</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="brand" href="#"><span class="brand-mark">[O]</span> OCTOPUS<span class="cyan">_</span></a>
       <ul class="footer-links">
-        <li>
-          <a href="https://github.com/Codewithpabitra/octopus" target="_blank"
-            >github</a
-          >
-        </li>
-        <li>
-          <a href="https://npmjs.com/package/octopus-agent" target="_blank"
-            >npm</a
-          >
-        </li>
-        <li><a href="https://console.groq.com" target="_blank">groq</a></li>
+        <li><a href="https://github.com/Codewithpabitra/octopus" target="_blank" rel="noreferrer">GITHUB ↗</a></li>
+        <li><a href="https://www.npmjs.com/package/octopus-agent" target="_blank" rel="noreferrer">NPM ↗</a></li>
+        <li><a href="https://console.groq.com" target="_blank" rel="noreferrer">GROQ ↗</a></li>
       </ul>
-      <span class="footer-copy">built by Codewithpabitra · MIT license</span>
-    </footer>
+      <span class="footer-copy">BUILT BY CODEWITHPABITRA · MIT LICENSE</span>
+    </div>
+  </footer>
 
-    <script>
-      function copyInstall() {
-        navigator.clipboard.writeText("npx octopus-agent");
-        const btn = document.querySelector(".copy-btn");
-        btn.textContent = "copied!";
-        setTimeout(() => {
-          btn.textContent = "copy";
-        }, 2000);
+  <script>
+    // The same four pixel frames used by the Octopus CLI.
+    const octopusFrames = [
+`          ▄████▄
+        ▄████████▄
+       ███ ▄██▄ ███
+         ▀██████▀
+          ▌ ▌ ▌ ▌`,
+`          ▄████▄
+        ▄████████▄
+       ███ ▄██▄ ███
+         ▀██████▀
+        ▌  ▌  ▌  ▌`,
+`          ▄████▄
+        ▄████████▄
+       ███ ▄██▄ ███
+         ▀██████▀
+        ▄▌ ▌  ▌ ▌▄`,
+`          ▄████▄
+        ▄████████▄
+       ███ ▄██▄ ███
+         ▀██████▀
+          ▌ ▌ ▌ ▌`
+    ];
+
+    const octopusArt = document.getElementById("octopus-art");
+    const bubble = document.getElementById("octo-bubble");
+    const bubbleMessage = document.getElementById("bubble-message");
+    const messages = [
+      "Searching the web...",
+      "Reading your project files...",
+      "Planning the next steps...",
+      "Checking your Git changes...",
+      "Writing a clean commit message...",
+      "Task complete. What's next?"
+    ];
+    let frame = 0;
+    let messageIndex = 0;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    octopusArt.textContent = octopusFrames[0];
+    if (!reducedMotion) {
+      setInterval(() => {
+        frame = (frame + 1) % octopusFrames.length;
+        octopusArt.textContent = octopusFrames[frame];
+      }, 220);
+
+      function showBubble() {
+        bubble.classList.remove("show");
+        window.setTimeout(() => {
+          bubbleMessage.textContent = messages[messageIndex % messages.length];
+          messageIndex++;
+          bubble.classList.add("show");
+        }, 300);
       }
+      showBubble();
+      setInterval(showBubble, 2600);
+    } else {
+      bubbleMessage.textContent = "What should we build today?";
+      bubble.classList.add("show");
+    }
 
-      function copyCta() {
-        navigator.clipboard.writeText("npx octopus-agent");
-        const el = document.getElementById("cta-cmd");
-        el.textContent = "copied!";
-        el.style.color = "#00d9c0";
-        setTimeout(() => {
-          el.textContent = "npx octopus-agent";
-          el.style.color = "";
-        }, 2000);
-      }
-
-      const demos = [
-        {
-          prompt: "search for latest AI news",
-          lines: [
-            "  intent  🌐  Searching the web...",
-            "  │  1. OpenAI releases GPT-5 with reasoning improvements",
-            "  │     📰 TechCrunch  •  17 Jun 2026",
-            "  │  2. Google DeepMind announces Gemini Ultra 2",
-            "  │     📰 The Verge  •  17 Jun 2026",
-            '  ✔  Top 5 results for "latest AI news"',
-          ],
-        },
-        {
-          prompt: "email priya@dev.com that the PR is ready for review",
-          lines: [
-            "  intent  ✉️   Send email to priya@dev.com about PR review",
-            "  ⚠  This action requires confirmation. Proceed? [y/n] y",
-            "  ✔  Email sent to priya@dev.com",
-          ],
-        },
-        {
-          prompt: "write a file ~/standup.txt with todays tasks",
-          lines: [
-            "  intent  📁  Write today's tasks to ~/standup.txt",
-            "  ⚠  This action requires confirmation. Proceed? [y/n] y",
-            "  ✔  Written to: ~/standup.txt",
-          ],
-        },
-        {
-          prompt: "summarize https://nodejs.org",
-          lines: [
-            "  intent  🌐  Summarize content of nodejs.org",
-            "  │  • Node.js is a free, open-source JavaScript runtime",
-            "  │  • Runs on Chrome's V8 engine outside the browser",
-            "  │  • Supports servers, CLI tools, and web applications",
-            "  ✔  Summarized: https://nodejs.org",
-          ],
-        },
-        {
-          prompt: "commit my changes with a good message",
-          lines: [
-            "  intent  ⎇   AI commit message and commit all changes",
-            "  ⚠  This action requires confirmation. Proceed? [y/n] y",
-            "  ⎇  Reading your changes...",
-            "  ⎇  AI is writing your commit message...",
-            "  ── ai generated commit message ──────────",
-            "  feat(auth): add JWT refresh token rotation",
-            "  ✔  Committed: feat(auth): add JWT refresh token rotation",
-          ],
-        },
-        {
-          prompt: "analyze my repository and generate release notes",
-          lines: [
-            "  🧠 Planner agent creating execution plan...",
-            "  🔍 Research agent analyzing commits...",
-            "  ⎇ Git agent reading repository history...",
-            "  📝 Writer agent generating release notes...",
-            "  ✔ Release notes generated successfully",
-          ],
-        },
-        {
-          prompt: "generate my standup",
-          lines: [
-            "  intent  ⎇   Generate standup from recent commits",
-            "  ⎇  Reading yesterday's commits...",
-            "  ── standup report ───────────────────────",
-            "  ✅ What I did:",
-            "  • Added git tentacle with 15+ operations",
-            "  • Fixed safety check false positives",
-            "  🔄 What I'm doing today:",
-            "  • Publishing v1.2.0 to npm",
-          ],
-        },
-      ];
-
-      let demoIndex = 0;
-      const output = document.getElementById("demo-lines");
-      let promptEl = null;
-
-      function sleep(ms) {
-        return new Promise((r) => setTimeout(r, ms));
-      }
-
-      async function runDemo() {
-        while (true) {
-          const demo = demos[demoIndex % demos.length];
-          output.innerHTML = "";
-
-          promptEl = document.createElement("div");
-          promptEl.innerHTML =
-            '<span style="color:#00d9c0">  🐙 ❯ </span><span id="typing-cmd"></span><span class="t-cursor"></span>';
-          output.appendChild(promptEl);
-
-          const cmdEl = document.getElementById("typing-cmd");
-          for (let i = 0; i <= demo.prompt.length; i++) {
-            cmdEl.textContent = demo.prompt.slice(0, i);
-            await sleep(45 + Math.random() * 30);
-          }
-
-          promptEl.querySelector(".t-cursor").remove();
-          await sleep(400);
-
-          const thinkEl = document.createElement("div");
-          thinkEl.style.color = "#555";
-          thinkEl.textContent = "  ⠋ Thinking...";
-          output.appendChild(thinkEl);
-          await sleep(900);
-          thinkEl.remove();
-
-          for (const line of demo.lines) {
-            await sleep(180);
-            const el = document.createElement("div");
-            el.style.fontFamily = "JetBrains Mono, monospace";
-            el.style.fontSize = "0.8rem";
-            if (line.includes("✔")) el.style.color = "#28c840";
-            else if (line.includes("intent")) el.style.color = "#ccc";
-            else if (line.includes("⚠")) el.style.color = "#febc2e";
-            else el.style.color = "#777";
-            el.textContent = line;
-            output.appendChild(el);
-          }
-
-          await sleep(300);
-          const newPromptEl = document.createElement("div");
-          newPromptEl.innerHTML =
-            '<span style="color:#00d9c0">  🐙 ❯ </span><span class="t-cursor"></span>';
-          output.appendChild(newPromptEl);
-
-          await sleep(2800);
-          demoIndex++;
+    // Copy install command.
+    document.querySelectorAll("[data-copy]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const original = button.textContent;
+        try {
+          await navigator.clipboard.writeText("npx octopus-agent");
+          button.textContent = "COPIED";
+        } catch {
+          button.textContent = "COPY FAILED";
         }
-      }
+        window.setTimeout(() => { button.textContent = original; }, 1600);
+      });
+    });
 
-      runDemo();
-    </script>
-  </body>
+    // Simulated terminal transcript.
+    const demos = [
+      {
+        prompt: "search for latest AI news",
+        lines: [
+          ["dim", "  intent  // web research"],
+          ["dim", "  searching trusted sources..."],
+          ["cyan", "  → collecting relevant results"],
+          ["green", "  ✓ research summary ready"]
+        ]
+      },
+      {
+        prompt: "is it safe to push?",
+        lines: [
+          ["dim", "  intent  // git safety check"],
+          ["dim", "  inspecting staged changes..."],
+          ["cyan", "  → checking for sensitive patterns"],
+          ["green", "  ✓ review complete"]
+        ]
+      },
+      {
+        prompt: "write my standup from recent commits",
+        lines: [
+          ["dim", "  planner  // creating task steps"],
+          ["dim", "  git agent // reading commit history"],
+          ["cyan", "  → drafting your standup"],
+          ["green", "  ✓ standup generated"]
+        ]
+      }
+    ];
+    const demoLines = document.getElementById("demo-lines");
+    let demoIndex = 0;
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    async function playDemo() {
+      if (reducedMotion) {
+        demoLines.innerHTML = '<div><span class="cyan">❯</span> search for latest AI news</div><div class="dim">  → searching trusted sources...</div><div class="green">  ✓ research summary ready</div>';
+        return;
+      }
+      while (true) {
+        const demo = demos[demoIndex % demos.length];
+        demoLines.innerHTML = '<div><span class="cyan">❯</span> <span id="typed-command"></span><span class="t-cursor">█</span></div>';
+        const typed = document.getElementById("typed-command");
+        for (let i = 0; i <= demo.prompt.length; i++) {
+          typed.textContent = demo.prompt.slice(0, i);
+          await wait(34);
+        }
+        await wait(350);
+        const cursor = demoLines.querySelector(".t-cursor");
+        if (cursor) cursor.remove();
+        for (const [kind, line] of demo.lines) {
+          await wait(380);
+          const row = document.createElement("div");
+          row.className = kind;
+          row.textContent = line;
+          demoLines.appendChild(row);
+        }
+        await wait(1900);
+        demoIndex++;
+      }
+    }
+    playDemo();
+  </script>
+</body>
 </html>
