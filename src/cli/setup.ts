@@ -84,12 +84,12 @@ async function setup() {
   // Groq Model
   console.log(chalk.white("  Step 2 — Groq Model"));
   console.log(
-    chalk.gray("  Press enter to use default: llama-3.3-70b-versatile"),
+    chalk.gray("  Press enter to use default: openai/gpt-oss-120b"),
   );
   console.log();
   const groqModel = await ask("GROQ_MODEL (or press enter for default):");
   const finalGroqModel =
-    groqModel || existing["GROQ_MODEL"] || "llama-3.3-70b-versatile";
+    groqModel || existing["GROQ_MODEL"] || "openai/gpt-oss-120b";
   console.log();
 
   // Gmail setup

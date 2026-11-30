@@ -63,26 +63,58 @@ export function stopSuggestionTicker(): void {
   process.stdout.write("\r\x1b[K");
 }
 
-// Octopus ASCII banner
+const OCTOPUS_FRAMES = [
+  [
+    "          ▄████▄",
+    "        ▄████████▄",
+    "       ███ ▄██▄ ███",
+    "         ▀██████▀",
+    "          ▌ ▌ ▌ ▌",
+  ],
+  [
+    "          ▄████▄",
+    "        ▄████████▄",
+    "       ███ ▄██▄ ███",
+    "         ▀██████▀",
+    "        ▌  ▌  ▌  ▌",
+  ],
+  [
+    "          ▄████▄",
+    "        ▄████████▄",
+    "       ███ ▄██▄ ███",
+    "         ▀██████▀",
+    "        ▄▌ ▌  ▌ ▌▄",
+  ],
+  [
+    "          ▄████▄",
+    "        ▄████████▄",
+    "       ███ ▄██▄ ███",
+    "         ▀██████▀",
+    "          ▌ ▌ ▌ ▌",
+  ],
+];
 
-export function showBanner(): void {
+// Octopus ASCII banner
+export async function showBanner(): Promise<void> {
   console.clear();
+
   console.log();
+
+  // Existing OCTOPUS ASCII wordmark
   console.log(
     chalk.cyan.bold(`
   ██████╗  ██████╗████████╗ ██████╗ ██████╗ ██╗   ██╗███████╗
  ██╔═══██╗██╔════╝╚══██╔══╝██╔═══██╗██╔══██╗██║   ██║██╔════╝
  ██║   ██║██║        ██║   ██║   ██║██████╔╝██║   ██║███████╗
  ██║   ██║██║        ██║   ██║   ██║██╔═══╝ ██║   ██║╚════██║
- ╚██████╔╝╚██████╗   ██║   ╚██████╔╝██║     ╚██████╔╝███████║
-  ╚═════╝  ╚═════╝   ╚═╝    ╚═════╝ ╚═╝      ╚═════╝ ╚══════╝
-  `),
+ ╚██████╔╝╚██████╗   ██║   ╚██████╔╝██║     ╚██████╔╝███████╗
+  ╚═════╝  ╚═════╝   ╚═╝    ╚═════╝ ╚══      ╚═════╝ ====═══╝ 
+    `),
   );
 
   console.log(
-    chalk.cyan("  ") +
-      chalk.bold.white("🐙  Terminal AI Agent") +
-      chalk.gray("  —  speak naturally, execute instantly"),
+    chalk.gray("  Terminal AI Agent") +
+      chalk.gray("  ·  speak naturally, execute instantly"),
   );
 
   console.log();
@@ -91,31 +123,59 @@ export function showBanner(): void {
       "  ─────────────────────────────────────────────────────────────",
     ),
   );
+
+  // Animated pixel octopus
+  const purple = chalk.hex("#A855F7");
+  const star = chalk.hex("#A6A6B8");
+
+  const sleep = (ms: number) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
+
+  process.stdout.write("\x1b[?25l");
+
+  try {
+    for (let i = 0; i < 16; i++) {
+      const frame = OCTOPUS_FRAMES[i % OCTOPUS_FRAMES.length];
+
+      if (i > 0) {
+        process.stdout.write("\x1b[5A\x1b[J");
+      }
+
+      const stars = [
+        "       ·",
+        "                         *",
+        "    ·",
+        "                              ·",
+        "             *",
+      ];
+
+      frame.forEach((line, index) => {
+        process.stdout.write(
+          purple(line) + chalk.gray("  ") + star(stars[index]) + "\n",
+        );
+      });
+
+      await sleep(160);
+    }
+  } finally {
+    process.stdout.write("\x1b[?25h");
+  }
+
   console.log();
 
-  console.log(
-    chalk.gray(" Tentacles   ") +
-      chalk.cyan("⬢ shell  ") +
-      chalk.green("⬢ git  ") +
-      chalk.yellow("⬢ web  ") +
-      chalk.magenta("⬢ email  ") +
-      chalk.blue("⬢ file  ") +
-      chalk.red("⬢ supervisor"),
-  );
-
+  // System information
   console.log(
     chalk.gray("  Model      ") +
-      chalk.white("llama-3.3-70b-versatile") +
-      chalk.gray("  via Groq") +
-      "\n" +
-      chalk.gray("  Platform   ") +
-      chalk.white(OS_LABEL),
+      chalk.white("openai/gpt-oss-120b") +
+      chalk.gray("  via Groq"),
   );
 
-  console.log(chalk.gray("  Memory     ") + chalk.white("last 10 messages"));
+  console.log(chalk.gray("  Platform   ") + chalk.white(OS_LABEL));
+
+  console.log(chalk.gray("  Memory     ") + chalk.white("Last 10 messages"));
 
   console.log(
-    chalk.gray("  Supervisor ") + chalk.white("auto-detects multi-step tasks"),
+    chalk.gray("  Supervisor ") + chalk.white("Automatic multi-step detection"),
   );
 
   console.log();
@@ -124,24 +184,21 @@ export function showBanner(): void {
       "  ─────────────────────────────────────────────────────────────",
     ),
   );
+
   console.log();
-  console.log(
-    chalk.gray("  Type a task in plain English or use a command below:"),
-  );
+  console.log(chalk.white.bold("  Get started"));
   console.log();
+
   console.log(
-    chalk.gray("  ") +
-      chalk.cyan("help") +
-      chalk.gray("  —  show what Octopus can do"),
+    chalk.cyan("  help") + chalk.gray("          Show available commands"),
   );
+
   console.log(
-    chalk.gray("  ") +
-      chalk.cyan("clear memory") +
-      chalk.gray("  —  wipe conversation history"),
+    chalk.cyan("  clear memory") + chalk.gray("  Clear conversation history"),
   );
-  console.log(
-    chalk.gray("  ") + chalk.cyan("exit") + chalk.gray("  —  quit Octopus"),
-  );
+
+  console.log(chalk.cyan("  exit") + chalk.gray("          Exit Octopus"));
+
   console.log();
 }
 
@@ -178,14 +235,12 @@ export function stopSpinner(): void {
   }
 }
 
-// ── Input prompt
-
+// Input prompt
 export function showPrompt(): void {
-  process.stdout.write(chalk.cyan.bold("  🐙 ❯ ") + chalk.white(""));
+  process.stdout.write(chalk.cyan.bold("  ❯ "));
 }
 
-// ── Intent summary
-
+// Intent summary
 export function showIntent(summary: string, action: string): void {
   const icons: Record<string, string> = {
     shell: "⚡",
@@ -250,7 +305,7 @@ export function showCancelled(): void {
 
 export function showGoodbye(): void {
   console.log();
-  console.log(chalk.cyan("  🐙  Goodbye. Tentacles retracted."));
+  console.log(chalk.cyan("  Goodbye. See you next time."));
   console.log();
 }
 

@@ -88,7 +88,7 @@ async function main(): Promise<void> {
   if (config.isFirstRun || !config.groq.apiKey) {
     console.clear();
     console.log();
-    console.log(chalk.cyan.bold("  🐙 Welcome to Octopus!"));
+    console.log(chalk.cyan.bold("  Welcome to Octopus!"));
     console.log();
     console.log(
       chalk.gray("  Looks like this is your first time. Let's get you set up."),
@@ -131,7 +131,7 @@ async function main(): Promise<void> {
 
     const envContent = [
       `GROQ_API_KEY=${groqKey.trim()}`,
-      `GROQ_MODEL=llama-3.3-70b-versatile`,
+      `GROQ_MODEL=openai/gpt-oss-120b`,
       `GMAIL_USER=${gmailUser.trim()}`,
       `GMAIL_APP_PASSWORD=${gmailPass.trim()}`,
     ].join("\n");
@@ -153,7 +153,7 @@ async function main(): Promise<void> {
     console.log();
   }
 
-  showBanner();
+  await showBanner();
   const stats = getSessionStats();
   if (stats.totalMessages > 0) {
     console.log(
@@ -180,21 +180,7 @@ async function main(): Promise<void> {
   const ask = (): void => {
     showPrompt();
 
-    // Stop ticker on first keypress, not just on Enter
-    const stopOnKeypress = () => {
-      stopSuggestionTicker();
-      process.stdin.removeListener("keypress", stopOnKeypress);
-    };
-
-    setTimeout(() => {
-      startSuggestionTicker();
-      process.stdin.once("keypress", stopOnKeypress);
-    }, 800);
-
     rl.once("line", async (input) => {
-      stopSuggestionTicker();
-      process.stdin.removeListener("keypress", stopOnKeypress);
-
       const trimmed = input.trim();
 
       // Empty input
@@ -230,7 +216,7 @@ async function main(): Promise<void> {
         )
       ) {
         console.log();
-        console.log(chalk.cyan("  🐙 What Octopus can do:"));
+        console.log(chalk.cyan("  What Octopus can do:"));
         console.log();
         console.log(
           chalk.white("  ⚡ Shell    ") +
@@ -365,16 +351,14 @@ async function main(): Promise<void> {
         return;
       }
 
-      // ── Resume a pending plan if one is waiting on missing info
+      // Resume a pending plan if one is waiting on missing info
       if (pendingPlan) {
         const isExpired =
           Date.now() - pendingPlan.createdAt > PENDING_PLAN_TIMEOUT_MS;
 
         if (isExpired) {
           pendingPlan = null;
-          // fall through to normal handling below
         } else {
-          // Try to fill in missing fields from this reply
           const { validatePlan } = await import("../core/validator.js");
           const updatedSteps = pendingPlan.plan.steps.map((step) => {
             const stillMissing = pendingPlan!.missingFields.filter(
@@ -383,7 +367,6 @@ async function main(): Promise<void> {
             if (stillMissing.length === 0) return step;
 
             const updatedParams = { ...step.params };
-            // Simplest case: single missing field on a single-step gap -> apply the whole reply
             if (stillMissing.length === 1) {
               updatedParams[stillMissing[0].field] = trimmed;
             }
@@ -393,7 +376,6 @@ async function main(): Promise<void> {
           const revalidation = validatePlan(updatedSteps);
 
           if (!revalidation.valid) {
-            // Still missing things - show what's left and keep waiting
             pendingPlan = {
               plan: { ...pendingPlan.plan, steps: updatedSteps },
               missingFields: revalidation.missingFields,
@@ -404,7 +386,6 @@ async function main(): Promise<void> {
             return;
           }
 
-          // Resolved - run the completed plan
           const resolvedPlan = { ...pendingPlan.plan, steps: updatedSteps };
           pendingPlan = null;
 
@@ -435,7 +416,7 @@ async function main(): Promise<void> {
         }
       }
 
-      // ── Complexity classification
+      // Complexity classification
       const classification = await classifyComplexity(trimmed);
 
       if (classification.complexity === "complex") {
@@ -513,6 +494,7 @@ async function main(): Promise<void> {
         intent = await parseIntent(trimmed, recentMessages);
       } catch (err) {
         stopSpinner();
+        console.error(err);
         showError(
           "Failed to reach Groq API. Check your GROQ_API_KEY and internet connection.",
         );
@@ -524,7 +506,7 @@ async function main(): Promise<void> {
       // Show what Octopus understood
       showIntent(intent.summary, intent.action);
 
-      //URL override — if user typed a URL, always use it regardless of what Groq parsed
+      // URL override
       if (intent.action === "web" && intent.params["url"]) {
         const rawUrl = extractUrlFromInput(trimmed);
         if (rawUrl) {
@@ -540,8 +522,7 @@ async function main(): Promise<void> {
 
         console.log();
         if (isGreeting) {
-          // Conversational response
-          console.log(chalk.white("  🐙  ") + chalk.white(reason));
+          console.log(chalk.white("  ") + chalk.white(reason));
           console.log();
           console.log(
             chalk.gray("  ") +
@@ -550,7 +531,6 @@ async function main(): Promise<void> {
               chalk.gray(" to see what I can do"),
           );
         } else {
-          // Unsupported task
           console.log(chalk.yellow("  ◆  ") + chalk.white(reason));
         }
         console.log();

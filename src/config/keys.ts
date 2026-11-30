@@ -56,7 +56,7 @@ if (fs.existsSync(homeEnvPath)) {
 export const config = {
   groq: {
     apiKey: require_env("GROQ_API_KEY"),
-    model: process.env.GROQ_MODEL ?? "llama-3.3-70b-versatile",
+    model: process.env.GROQ_MODEL ?? "openai/gpt-oss-120b",
   },
   gmail: {
     user: process.env.GMAIL_USER ?? "",
