@@ -13,18 +13,6 @@ No GUI. No workflow builder. Just your terminal and plain English.
 
 <br/>
 
-```text
-             ▄████▄
-           ▄████████▄
-          ███ ▄██▄ ███
-            ▀██████▀
-          ▌  ▌  ▌  ▌
-
-       THINK. ACT. EXECUTE.
-```
-
-<br/>
-
 [![npm](https://img.shields.io/npm/v/octopus-agent?style=for-the-badge&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/octopus-agent)
 [![npm downloads](https://img.shields.io/npm/dt/octopus-agent?style=for-the-badge&logo=npm&color=blue)](https://www.npmjs.com/package/octopus-agent)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
