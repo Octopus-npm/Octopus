@@ -1,21 +1,16 @@
-import Database from "better-sqlite3";
+import { DatabaseSync } from "node:sqlite";
 import path from "path";
 import os from "os";
 import fs from "fs";
 
-// ── Database location 
-// Stored in ~/.octopus/memory.db so it persists across sessions
-
 const OCTOPUS_DIR = path.join(os.homedir(), ".octopus");
 const DB_PATH = path.join(OCTOPUS_DIR, "memory.db");
 
-// Ensure ~/.octopus directory exists
 if (!fs.existsSync(OCTOPUS_DIR)) {
   fs.mkdirSync(OCTOPUS_DIR, { recursive: true });
 }
 
-// ── Init database 
-const db = new Database(DB_PATH);
+const db = new DatabaseSync(DB_PATH);
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS messages (
@@ -55,28 +50,33 @@ export function addMessage(
 }
 
 export function getRecentMessages(limit: number = 10): Message[] {
-  const stmt = db.prepare(`
-    SELECT role, content, action, timestamp
-    FROM messages
-    ORDER BY id DESC
-    LIMIT ?
-  `);
-
-  const rows = stmt.all(limit) as Message[];
-
-  // Return in chronological order (oldest first)
+  const rows = db
+    .prepare(
+      `SELECT role, content, action, timestamp
+       FROM messages
+       ORDER BY id DESC
+       LIMIT ?`
+    )
+    .all(limit) as unknown as Message[];
   return rows.reverse();
+}
+
+export function getMessageCount(): number {
+  const row = db
+    .prepare("SELECT COUNT(*) as count FROM messages")
+    .get() as unknown as { count: number };
+  return row.count;
+}
+
+export function getPreference(key: string): string | null {
+  const row = db
+    .prepare("SELECT value FROM preferences WHERE key = ?")
+    .get(key) as unknown as { value: string } | undefined;
+  return row?.value ?? null;
 }
 
 export function clearMemory(): void {
   db.prepare("DELETE FROM messages").run();
-}
-
-export function getMessageCount(): number {
-  const row = db.prepare("SELECT COUNT(*) as count FROM messages").get() as {
-    count: number;
-  };
-  return row.count;
 }
 
 // ── Preference operations 
@@ -88,13 +88,6 @@ export function setPreference(key: string, value: string): void {
     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated = CURRENT_TIMESTAMP
   `,
   ).run(key, value);
-}
-
-export function getPreference(key: string): string | null {
-  const row = db
-    .prepare("SELECT value FROM preferences WHERE key = ?")
-    .get(key) as { value: string } | undefined;
-  return row?.value ?? null;
 }
 
 // ── Session summary 
